@@ -2,7 +2,7 @@
 
 import { usePermissionGuard } from "@/hooks/auth/usePermissionGuard";
 import { useDrawerNavigation } from "@/hooks/drawer/useDrawerNavigation";
-import { TableDescriptor } from "@/hooks/table/useTable";
+import { TableDescriptor } from "@/hooks/table/useSemanticTable";
 import { TableScrollDescriptor } from "@/hooks/table/useTableScroll";
 import { useDictionary } from "@/hooks/useDictionary";
 import useOperationStatus from "@/hooks/useOperationStatus";

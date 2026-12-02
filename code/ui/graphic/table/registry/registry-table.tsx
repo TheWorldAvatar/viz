@@ -1,4 +1,4 @@
-import { TableDescriptor } from "@/hooks/table/useTable";
+import { TableDescriptor } from "@/hooks/table/useSemanticTable";
 import { DragAndDropDescriptor, useTableDnd } from "@/hooks/table/useTableDnd";
 import { useDictionary } from "@/hooks/useDictionary";
 import { closestCenter, DndContext } from "@dnd-kit/core";

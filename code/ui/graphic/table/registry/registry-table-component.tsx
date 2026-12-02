@@ -1,6 +1,6 @@
 "use client";
 
-import { TableDescriptor, useTable } from "@/hooks/table/useTable";
+import { TableDescriptor, useSemanticTable } from "@/hooks/table/useSemanticTable";
 import { TableScrollDescriptor, useTableScroll } from "@/hooks/table/useTableScroll";
 import { useConnected } from "@/hooks/useConnected";
 import { useDictionary } from "@/hooks/useDictionary";
@@ -79,7 +79,7 @@ export default function RegistryTableComponent(
 
   const ribbonState: ContextItemDefinition = useSelector(selectItem(tableRibbonContextItem.id));
 
-  const tableDescriptor: TableDescriptor = useTable(
+  const tableDescriptor: TableDescriptor = useSemanticTable(
     props.entityType,
     refreshId,
     props.lifecycleStage,
