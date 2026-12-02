@@ -27,13 +27,13 @@ import DragActionHandle from "../action/drag-action-handle";
 import RegistryRowAction from "../action/registry-row-action";
 import EditableTableCell from "../cell/editable-table-cell";
 import TableCell from "../cell/table-cell";
-import { EnhancedColumnDef, getRowRecordId } from "../registry/registry-table-utils";
+import { EnhancedColumnDef, getRowRecordId, semanticTableFeatures } from "../registry/registry-table-utils";
 
 interface TableRowProps {
   id: string;
   accountType: string;
   disableRowAction: boolean;
-  row: Row<FieldValues>;
+  row: Row<typeof semanticTableFeatures, FieldValues>;
   triggerRefresh: () => void;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import useFormSession from "@/hooks/form/useFormSession";
-import { TableDescriptor, useTable } from "@/hooks/table/useTable";
+import { TableDescriptor, useSemanticTable } from "@/hooks/table/useSemanticTable";
 import { useDictionary } from "@/hooks/useDictionary";
 import useOperationStatus from "@/hooks/useOperationStatus";
 import { useRouter } from "next/navigation";
@@ -54,7 +54,7 @@ function InvoiceFormContents(props: Readonly<InvoiceFormComponentProps>) {
     const { invoiceAccountFilter } = useFormSession();
     const tableScrollDescriptor: TableScrollDescriptor = useTableScroll();
 
-    const tableDescriptor: TableDescriptor = useTable(
+    const tableDescriptor: TableDescriptor = useSemanticTable(
         props.entityType,
         refreshId,
         LifecycleStageMap.BILLABLE,

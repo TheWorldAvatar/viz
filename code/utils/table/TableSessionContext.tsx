@@ -1,6 +1,6 @@
 "use client"
 
-import { TableDescriptor } from '@/hooks/table/useTable';
+import { TableDescriptor } from '@/hooks/table/useSemanticTable';
 import { TableScrollDescriptor } from '@/hooks/table/useTableScroll';
 import { useDictionary } from '@/hooks/useDictionary';
 import useOperationStatus from '@/hooks/useOperationStatus';

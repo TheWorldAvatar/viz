@@ -4,22 +4,23 @@ import { Dictionary } from "@/types/dictionary";
 import { ColumnFilter, flexRender, Header, Table } from "@tanstack/react-table";
 import { FieldValues } from "react-hook-form";
 
+import { SemanticTableInstance } from "@/hooks/table/useSemanticTable";
 import { LifecycleStage } from "@/types/form";
 import { ColFilterValues, TableCellTagMap } from "@/types/table";
 import RegistryFilter from "@/ui/container/registry-filter";
 import PopoverActionButton from "@/ui/interaction/action/popover/popover-button";
 import Tooltip from "@/ui/interaction/tooltip/tooltip";
 import { interpolate } from "@/utils/client-utils";
+import { ArrowDown, ArrowUp, ListFilter } from "lucide-react";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
-import { EnhancedColumnDef } from "../registry/registry-table-utils";
+import { EnhancedColumnDef, semanticTableFeatures } from "../registry/registry-table-utils";
 import TableCell from "./table-cell";
-import { ArrowDown, ArrowUp, ListFilter } from "lucide-react";
 
 interface HeaderCellProps {
   type: string;
-  table: Table<FieldValues>;
-  header: Header<FieldValues, unknown>;
+  table: SemanticTableInstance;
+  header: Header<typeof semanticTableFeatures, FieldValues, unknown>;
   lifecycleStage: LifecycleStage;
   selectedDate: DateRange;
   isEditable: boolean;
@@ -33,7 +34,7 @@ interface HeaderCellProps {
  *
  * @param {string} type The entity type to query for.
  * @param {Table<FieldValues>} table Tanstack table object.
- * @param { Header<FieldValues, unknown>} header The header object in Tanstack for further interactions.
+ * @param { Header} header The header object in Tanstack for further interactions.
  * @param {LifecycleStage} lifecycleStage The current stage of a contract lifecycle to display.
  * @param {DateRange} selectedDate The currently selected date.
  * @param {boolean} isEditable Determines if the cell is editable.

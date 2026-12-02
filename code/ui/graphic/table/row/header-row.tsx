@@ -1,19 +1,15 @@
-import { Header } from "@tanstack/react-table";
 import { usePermissionGuard } from "@/hooks/auth/usePermissionGuard";
 import { useDrawerNavigation } from "@/hooks/drawer/useDrawerNavigation";
 import useTableSession from "@/hooks/table/useTableSession";
 import { useDictionary } from "@/hooks/useDictionary";
 import useOperationStatus from "@/hooks/useOperationStatus";
 import { Routes } from "@/io/config/routes";
-import { HTTP_METHOD } from "next/dist/server/web/http";
-import { useState } from "react";
-import { DateRange } from "react-day-picker";
-import { FieldValues } from "react-hook-form";
 import { browserStorageManager } from "@/state/browser-storage-manager";
 import { AgentResponseBody, InternalApiIdentifierMap } from "@/types/backend-agent";
 import { Dictionary } from "@/types/dictionary";
 import { FormTypeMap, LifecycleStageMap, RegistryTaskOption } from "@/types/form";
 import { JsonObject } from "@/types/json";
+import { RegistryExportSettings } from "@/types/settings";
 import FileDownloadButtons from "@/ui/interaction/action/download/file-download";
 import DraftTemplateButton from "@/ui/interaction/action/draft-template/draft-template-button";
 import PopoverActionButton from "@/ui/interaction/action/popover/popover-button";
@@ -23,15 +19,19 @@ import Checkbox from "@/ui/interaction/input/checkbox";
 import { getId } from "@/utils/client-utils";
 import { BULK_IDENTIFIER, FLAG_KEY } from "@/utils/constants";
 import { makeInternalRegistryAPIwithParams, queryInternalApi } from "@/utils/internal-api-services";
+import { Header } from "@tanstack/react-table";
+import { Check, ChevronDown, ChevronUp, CircleCheckBig, ClipboardPlus } from "lucide-react";
+import { HTTP_METHOD } from "next/dist/server/web/http";
+import { useState } from "react";
+import { DateRange } from "react-day-picker";
+import { FieldValues } from "react-hook-form";
 import HeaderCell from "../cell/header-cell";
 import TableCell from "../cell/table-cell";
-import { EnhancedColumnDef, getRowRecordId } from "../registry/registry-table-utils";
-import { RegistryExportSettings } from "@/types/settings";
-import { Check, ChevronDown, ChevronUp, CircleCheckBig, ClipboardPlus } from "lucide-react";
+import { EnhancedColumnDef, getRowRecordId, semanticTableFeatures } from "../registry/registry-table-utils";
 
 interface HeaderRowProps {
   accountType: string;
-  headers: Header<FieldValues, unknown>[];
+  headers: Header<typeof semanticTableFeatures, FieldValues, unknown>[];
   triggerRefresh: () => void;
   selectedDate?: DateRange;
 }
@@ -40,7 +40,7 @@ interface HeaderRowProps {
  * This component renders a header row with a bulk action menu in the first column.
  *
  * @param {string} accountType The type of account for billing capabilities.
- * @param { Header<FieldValues, unknown>[]} headers Column metadata in tan stack format.
+ * @param { Header[]} headers Column metadata in tan stack format.
  * @param triggerRefresh A function to refresh the table when required.
  * @param {DateRange} selectedDate Optional parameter for the currently selected date.
  */
@@ -137,86 +137,86 @@ export default function HeaderRow(props: Readonly<HeaderRowProps>) {
           <div className="flex justify-end items-center rounded-md gap-2">
             {(numberOfSelectedRows > 0 &&
               (lifecycleStage != LifecycleStageMap.PLANNER || !tableDescriptor.isBulkDispatchEdit)) && (
-              <PopoverActionButton
-                placement="bottom-start"
-                leftIcon={isActionMenuOpen ? ChevronUp : ChevronDown}
-                variant="ghost"
-                size="icon"
-                tooltipText={dict.title.bulkActions}
-                isOpen={isActionMenuOpen}
-                setIsOpen={setIsActionMenuOpen}
-                aria-label={dict.title.bulkActions}
-              >
-                <div className="flex flex-col items-start space-y-3">
-                  {
-                    tableDescriptor.isBulkDispatchEdit && <Button
-                      leftIcon={ClipboardPlus}
-                      label={dict.action.dispatch}
-                      variant="ghost"
-                      disabled={isLoading}
-                      onClick={async () => {
-                        setIsActionMenuOpen(false);
-                        await onBulkEditSubmit();
-                        tableDescriptor.setIsBulkDispatchEdit(false);
-                        props.triggerRefresh();
-                      }}
-                    />
-                  }
-                  {lifecycleStage === LifecycleStageMap.PENDING && (
-                    <>
-                      <Button
-                        leftIcon={Check}
-                        label={dict.action.approve}
-                        variant="ghost"
-                        disabled={isLoading}
-                        onClick={() => handleBulkAction("approve")}
-                      />
-                      {hasAmendedStatus && (
-                        <Button
-                          leftIcon={CircleCheckBig}
-                          label={dict.action.resubmit}
-                          variant="ghost"
-                          disabled={isLoading}
-                          onClick={() => handleBulkAction("resubmit")}
-                        />
-                      )}
-                    </>
-                  )}
-                  {(lifecycleStage === LifecycleStageMap.OUTSTANDING || lifecycleStage === LifecycleStageMap.SCHEDULED ||
-                    (lifecycleStage === LifecycleStageMap.PLANNER && isPermitted("operation")))
-                    && !tableDescriptor.isBulkDispatchEdit && (
-                      <Button
+                <PopoverActionButton
+                  placement="bottom-start"
+                  leftIcon={isActionMenuOpen ? ChevronUp : ChevronDown}
+                  variant="ghost"
+                  size="icon"
+                  tooltipText={dict.title.bulkActions}
+                  isOpen={isActionMenuOpen}
+                  setIsOpen={setIsActionMenuOpen}
+                  aria-label={dict.title.bulkActions}
+                >
+                  <div className="flex flex-col items-start space-y-3">
+                    {
+                      tableDescriptor.isBulkDispatchEdit && <Button
                         leftIcon={ClipboardPlus}
                         label={dict.action.dispatch}
                         variant="ghost"
-                        disabled={isLoading || isOpeningBulkDispatch}
-                        onClick={handleBulkDispatch}
+                        disabled={isLoading}
+                        onClick={async () => {
+                          setIsActionMenuOpen(false);
+                          await onBulkEditSubmit();
+                          tableDescriptor.setIsBulkDispatchEdit(false);
+                          props.triggerRefresh();
+                        }}
                       />
+                    }
+                    {lifecycleStage === LifecycleStageMap.PENDING && (
+                      <>
+                        <Button
+                          leftIcon={Check}
+                          label={dict.action.approve}
+                          variant="ghost"
+                          disabled={isLoading}
+                          onClick={() => handleBulkAction("approve")}
+                        />
+                        {hasAmendedStatus && (
+                          <Button
+                            leftIcon={CircleCheckBig}
+                            label={dict.action.resubmit}
+                            variant="ghost"
+                            disabled={isLoading}
+                            onClick={() => handleBulkAction("resubmit")}
+                          />
+                        )}
+                      </>
                     )}
-                  {lifecycleStage != LifecycleStageMap.PLANNER &&
-                    !tableDescriptor.isBulkDispatchEdit && bulkExportOptions.length > 0 && (
-                    <FileDownloadButtons
-                      targetId={tableDescriptor.table.getSelectedRowModel().rows.map((row) =>
-                        getRowRecordId(row.original))}
-                      exportOptions={bulkExportOptions}
-                      variant="ghost"
-                      disabled={isLoading}
-                      onComplete={() => setIsActionMenuOpen(false)}
-                    />
-                  )}
-                  {lifecycleStage != LifecycleStageMap.PLANNER &&
-                    isPermitted("draftTemplate") && !tableDescriptor.isBulkDispatchEdit && (
-                    <DraftTemplateButton
-                      rowId={tableDescriptor.table.getSelectedRowModel().rows.map((row) => row.original.id)}
-                      recordType={recordType}
-                      triggerRefresh={props.triggerRefresh}
-                      resetRowSelection={tableDescriptor.table.resetRowSelection}
-                      additionalAction={() => setIsActionMenuOpen(false)}
-                    />
-                  )}
-                </div>
-              </PopoverActionButton>
-            )}
+                    {(lifecycleStage === LifecycleStageMap.OUTSTANDING || lifecycleStage === LifecycleStageMap.SCHEDULED ||
+                      (lifecycleStage === LifecycleStageMap.PLANNER && isPermitted("operation")))
+                      && !tableDescriptor.isBulkDispatchEdit && (
+                        <Button
+                          leftIcon={ClipboardPlus}
+                          label={dict.action.dispatch}
+                          variant="ghost"
+                          disabled={isLoading || isOpeningBulkDispatch}
+                          onClick={handleBulkDispatch}
+                        />
+                      )}
+                    {lifecycleStage != LifecycleStageMap.PLANNER &&
+                      !tableDescriptor.isBulkDispatchEdit && bulkExportOptions.length > 0 && (
+                        <FileDownloadButtons
+                          targetId={tableDescriptor.table.getSelectedRowModel().rows.map((row) =>
+                            getRowRecordId(row.original))}
+                          exportOptions={bulkExportOptions}
+                          variant="ghost"
+                          disabled={isLoading}
+                          onComplete={() => setIsActionMenuOpen(false)}
+                        />
+                      )}
+                    {lifecycleStage != LifecycleStageMap.PLANNER &&
+                      isPermitted("draftTemplate") && !tableDescriptor.isBulkDispatchEdit && (
+                        <DraftTemplateButton
+                          rowId={tableDescriptor.table.getSelectedRowModel().rows.map((row) => row.original.id)}
+                          recordType={recordType}
+                          triggerRefresh={props.triggerRefresh}
+                          resetRowSelection={tableDescriptor.table.resetRowSelection}
+                          additionalAction={() => setIsActionMenuOpen(false)}
+                        />
+                      )}
+                  </div>
+                </PopoverActionButton>
+              )}
             {isBulkActionPermitted && !tableDescriptor.isBulkDispatchEdit && (
               <Checkbox
                 aria-label={dict.action.selectAll}
@@ -238,7 +238,7 @@ export default function HeaderRow(props: Readonly<HeaderRowProps>) {
         </TableCell>
       )}
       {props.headers.map((header, index) => {
-        const colDef: EnhancedColumnDef<FieldValues> = header.column.columnDef as EnhancedColumnDef<FieldValues>;
+        const colDef: EnhancedColumnDef<FieldValues, typeof semanticTableFeatures> = header.column.columnDef as unknown as EnhancedColumnDef<FieldValues, typeof semanticTableFeatures>;
         return (
           <HeaderCell
             key={header.id + index}

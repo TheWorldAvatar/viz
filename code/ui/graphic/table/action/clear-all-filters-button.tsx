@@ -1,5 +1,5 @@
 import { ColumnFilter } from "@tanstack/react-table";
-import { TableDescriptor } from "@/hooks/table/useTable";
+import { TableDescriptor } from "@/hooks/table/useSemanticTable";
 import { TableScrollDescriptor } from "@/hooks/table/useTableScroll";
 import { useDictionary } from "@/hooks/useDictionary";
 import { Dictionary } from "@/types/dictionary";
