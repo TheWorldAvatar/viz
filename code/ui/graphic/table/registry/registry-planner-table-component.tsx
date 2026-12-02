@@ -64,7 +64,7 @@ export default function RegistryPlannerTableComponent(
     return () => {
       window.removeEventListener("popstate", handleHistoryChange);
     };
-  }, [tableDescriptor.table, triggerRefresh]);
+  }, [triggerRefresh]);
 
   useEffect(() => {
     setSelectedDateRange({ from: selectedDate, to: selectedDate, });
@@ -76,7 +76,7 @@ export default function RegistryPlannerTableComponent(
         values: [`${getNormalizedDate(selectedDate)}..${getNormalizedDate(selectedDate)}`]
       }
     }])
-  }, [tableDescriptor.table, selectedDate]);
+  }, [selectedDate]);
 
   return (
     <div className="bg-muted py-4 px-2 md:py-2.5 md:px-8 flex flex-col md:h-full md:min-h-0">
