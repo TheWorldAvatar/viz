@@ -2,6 +2,12 @@
 
 [//]: # 'Note that version headers need to start with "## " characters to be picked up by some automated scripts'
 
+## 5.94.1
+
+### Changes
+
+- Bump dependencies
+
 ## 5.94.0
 
 ### Changes

@@ -8,15 +8,24 @@ import {
 import { TableColumnOption } from "@/types/settings";
 import { ColFilterValues, ComparisonOperatorMap, ConditionalFormatField, ConditionalFormatFieldOperator, ConditionalFormatFieldOperatorMap, ConditionalFormatSetting } from "@/types/table";
 import ExpandableTextCell from "@/ui/graphic/table/cell/expandable-text-cell";
-import { formatDateValue, formatDatetimeValue, getAfterDelimiter, getId, isValidIRI, parseWordsForLabels } from "@/utils/client-utils";
+import { formatDatetimeValue, formatDateValue, getAfterDelimiter, getId, isValidIRI, parseWordsForLabels } from "@/utils/client-utils";
 import { FLAG_EMOJI, FLAG_KEY, LEXORANK_KEY, PRIORITY_KEY, XSD_DATE, XSD_DATETIME, XSD_DECIMAL, XSD_INTEGER } from "@/utils/constants";
 import { flattenInstance } from "@/utils/table/registry-data-utils";
 import {
   ColumnDef,
   ColumnFilter,
+  columnFilteringFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  ColumnVisibilityState,
   FilterFnOption,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_datetime,
+  sortFn_text,
   SortingState,
-  VisibilityState
+  tableFeatures
 } from "@tanstack/react-table";
 import React from "react";
 import { DateBefore } from "react-day-picker";
@@ -24,7 +33,20 @@ import { FieldValues } from "react-hook-form";
 import ArrayTextCell from "../cell/array-text-cell";
 import StatusCell from "../cell/status-cell";
 
-export type EnhancedColumnDef<TData, TValue = unknown> = ColumnDef<TData, TValue> & {
+export const semanticTableFeatures = tableFeatures({
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  columnSizingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  rowSelectionFeature,
+  sortFns: {
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+});
+
+export type EnhancedColumnDef<TData, TFeatures = typeof semanticTableFeatures> = ColumnDef<TFeatures, TData> & {
   dataType: string;
   stage: string;
   getCellStyles: (value: string, currentConditionalFormatPreset: ConditionalFormatSetting) => React.CSSProperties;
@@ -140,7 +162,7 @@ export function parseColumnsMetadata(
   columnOptions: TableColumnOption[],
   dict: Dictionary,
 ): EnhancedColumnDef<FieldValues>[] {
-  const multiSelectFilter: FilterFnOption<FieldValues> = buildMultiFilterFnOption(dict.title.blank);
+  const multiSelectFilter: FilterFnOption<typeof semanticTableFeatures, FieldValues> = buildMultiFilterFnOption(dict.title.blank);
   const results: EnhancedColumnDef<FieldValues>[] = [];
   // Create column definitions based on available columns
   for (const col of columns) {
@@ -223,7 +245,7 @@ export function parseColumnsMetadata(
       enableColumnFilter: columnOption?.filterSort ?? true,
       enableSorting: columnOption?.filterSort ?? true,
       sortDescFirst: false,
-      sortingFn: isDateTimeColumn ? "datetime" : undefined,
+      sortFn: isDateTimeColumn ? "datetime" : undefined,
     });
   }
 
@@ -295,9 +317,9 @@ function matchesCondition(operatorCondition: ConditionalFormatFieldOperator, val
  */
 export function getInitialColumnVisibilityState(
   columnOptions: TableColumnOption[],
-): VisibilityState {
+): ColumnVisibilityState {
   if (!columnOptions || columnOptions.length === 0) return {};
-  const columnVisibilityState: VisibilityState = {};
+  const columnVisibilityState: ColumnVisibilityState = {};
   for (const item of columnOptions) {
     if (item.visible === false) {
       columnVisibilityState[item.name] = false;
@@ -426,7 +448,7 @@ export function parseTranslatedFieldToOriginal(field: string, titleDict: Record<
  *
  * @param {string} translatedBlankText The translated blank text.
  */
-function buildMultiFilterFnOption(translatedBlankText: string): FilterFnOption<FieldValues> {
+function buildMultiFilterFnOption(translatedBlankText: string): FilterFnOption<typeof semanticTableFeatures, FieldValues> {
   return (
     row,
     columnId,

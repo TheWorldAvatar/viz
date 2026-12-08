@@ -8,19 +8,18 @@ import {
   getInitialColumnVisibilityState,
   getInitialSortingState,
   getInitialSortParams,
+  semanticTableFeatures,
 } from "@/ui/graphic/table/registry/registry-table-utils";
 import { toast } from "@/ui/interaction/action/toast/toast";
 import {
   ColumnFilter,
   ColumnFiltersState,
-  getCoreRowModel,
-  getFacetedUniqueValues,
+  ColumnVisibilityState,
   OnChangeFn,
   PaginationState,
   SortingState,
   Table,
-  useReactTable,
-  VisibilityState
+  useTable
 } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
@@ -30,12 +29,15 @@ import { ConditionalFormatPresetDescriptor, useConditionalFormatPresets } from "
 import { useTablePagination } from "./useTablePagination";
 import { useTableRowOrder } from "./useTableRowOrder";
 
+
+export type SemanticTableInstance = Table<typeof semanticTableFeatures, FieldValues>;
+
 export interface TableDescriptor extends ConditionalFormatPresetDescriptor {
   isLoading: boolean;
   isBackgroundLoading: boolean;
   isBulkDispatchEdit: boolean;
   setIsBulkDispatchEdit: React.Dispatch<React.SetStateAction<boolean>>,
-  table: Table<FieldValues>;
+  table: SemanticTableInstance;
   data: FieldValues[];
   dirtyTasks: Record<string, FieldValues>;
   initialInstances: RegistryFieldValues[];
@@ -69,7 +71,7 @@ export interface TableDescriptor extends ConditionalFormatPresetDescriptor {
 * @param {ColumnFilter} invoiceAccountFilter Additional invoice filter.
 * @param {DateRange} selectedDate Optional to put the currently selected date.
 */
-export function useTable(
+export function useSemanticTable(
   entityType: string,
   refreshId: number,
   lifecycleStage: LifecycleStage,
@@ -84,7 +86,7 @@ export function useTable(
   const [sortParams, setSortParams] = useState<string>(getInitialSortParams(tableColumnOptions));
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [currentDataView, setCurrentDataView] = useState<FieldValues[]>([]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(getInitialColumnVisibilityState(tableColumnOptions));
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>(getInitialColumnVisibilityState(tableColumnOptions));
 
   const { hasUpdatedOrder, triggerBulkEdit, dirtyTasks, applyOrder, syncOrder, syncTasks, resetOrder, saveTaskOrder, onSyncTasks, setTriggerBulkEdit } = useTableRowOrder();
   const { startIndex, pagination, apiPagination, onPaginationChange } = useTablePagination(lifecycleStage == LifecycleStageMap.PLANNER);
@@ -175,7 +177,8 @@ export function useTable(
     setColumnFilters(newFilters);
   };
 
-  const table: Table<FieldValues> = useReactTable({
+  const table: SemanticTableInstance = useTable({
+    features: semanticTableFeatures,
     data: currentDataView,
     columns,
     state: {
@@ -193,8 +196,6 @@ export function useTable(
     onColumnFiltersChange,
     onColumnVisibilityChange: setColumnVisibility,
     onSortingChange,
-    getCoreRowModel: getCoreRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
     getRowId: (row, index) => row.id + index,
   });
 

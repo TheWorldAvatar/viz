@@ -2,7 +2,7 @@ import { TableRowHandle } from "@/ui/graphic/table/row/table-row";
 import { DragEndEvent, KeyboardSensor, MouseSensor, SensorDescriptor, SensorOptions, TouchSensor, UniqueIdentifier, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { FieldValues } from "react-hook-form";
-import { TableDescriptor } from "./useTable";
+import { TableDescriptor } from "./useSemanticTable";
 
 export interface DragAndDropDescriptor {
   dataIds: UniqueIdentifier[];
@@ -35,7 +35,7 @@ export function useTableDnd(
     selectedRows.current = [];
     tableDescriptor.table.resetRowSelection();
     if (active && over && active.id !== over.id) {
-      const currentPageIndex: number = tableDescriptor.table.getState().pagination.pageIndex;
+      const currentPageIndex: number = tableDescriptor.table.store.state.pagination.pageIndex;
       const oldIndex: number = dataIds.findIndex((record) => record == active.id);
       const newIndex: number = dataIds.findIndex((record) => record == over.id);
       if (oldIndex < 0 || newIndex < 0) {

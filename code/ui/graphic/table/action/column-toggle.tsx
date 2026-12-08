@@ -1,16 +1,16 @@
-import { Column } from "@tanstack/react-table";
 import { useDictionary } from "@/hooks/useDictionary";
+import { Dictionary } from "@/types/dictionary";
+import { Column } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { FieldValues } from "react-hook-form";
-import { Dictionary } from "@/types/dictionary";
 
 import MultivalueSelector from "@/ui/interaction/dropdown/multivalue-selector";
 import { SelectOptionType } from "@/ui/interaction/dropdown/simple-selector";
 import { parseWordsForLabels } from "@/utils/client-utils";
-import { translateLifecycleFields } from "../registry/registry-table-utils";
+import { semanticTableFeatures, translateLifecycleFields } from "../registry/registry-table-utils";
 
 interface ColumnToggleProps {
-  columns: Column<FieldValues, unknown>[];
+  columns: Column<typeof semanticTableFeatures, FieldValues, unknown>[];
 }
 
 /**

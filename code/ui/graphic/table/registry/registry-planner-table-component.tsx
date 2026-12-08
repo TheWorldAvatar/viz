@@ -1,6 +1,6 @@
 "use client";
 
-import { TableDescriptor, useTable } from "@/hooks/table/useTable";
+import { TableDescriptor, useSemanticTable } from "@/hooks/table/useSemanticTable";
 import { TableScrollDescriptor, useTableScroll } from "@/hooks/table/useTableScroll";
 import { useDictionary } from "@/hooks/useDictionary";
 import useOperationStatus from "@/hooks/useOperationStatus";
@@ -43,7 +43,7 @@ export default function RegistryPlannerTableComponent(
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedDateRange, setSelectedDateRange] = useState<DateRange>({ from: selectedDate, to: selectedDate, });
 
-  const tableDescriptor: TableDescriptor = useTable(
+  const tableDescriptor: TableDescriptor = useSemanticTable(
     props.entityType,
     refreshId,
     LifecycleStageMap.PLANNER,
@@ -64,7 +64,7 @@ export default function RegistryPlannerTableComponent(
     return () => {
       window.removeEventListener("popstate", handleHistoryChange);
     };
-  }, [tableDescriptor.table, triggerRefresh]);
+  }, [triggerRefresh]);
 
   useEffect(() => {
     setSelectedDateRange({ from: selectedDate, to: selectedDate, });
@@ -76,7 +76,7 @@ export default function RegistryPlannerTableComponent(
         values: [`${getNormalizedDate(selectedDate)}..${getNormalizedDate(selectedDate)}`]
       }
     }])
-  }, [tableDescriptor.table, selectedDate]);
+  }, [selectedDate]);
 
   return (
     <div className="bg-muted py-4 px-2 md:py-2.5 md:px-8 flex flex-col md:h-full md:min-h-0">
